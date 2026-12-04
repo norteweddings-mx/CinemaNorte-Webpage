@@ -85,6 +85,13 @@
   .anim .hero h1{animation-delay:.15s} .anim .hero .lead{animation-delay:.35s} .anim .hero .btn{animation-delay:.5s}
   @keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
   @media (max-width:760px){.about{grid-template-columns:1fr;gap:48px}.mark{max-width:240px}.watermark{width:90vw}}
+  footer a{display:inline-flex;align-items:center;min-height:44px}
+  @media (max-width:760px){
+    .films .serif{font-size:18px}
+    section{padding-block:72px}
+    .hero{padding-block:24px 40px}
+    h1{font-size:clamp(38px,11.5vw,52px);margin:14px 0 18px}
+  }
   @media (prefers-reduced-motion:reduce){.hero iframe{display:none}}
 </style>
 </head>
