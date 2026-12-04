@@ -49,11 +49,13 @@
       <div style="font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:oklch(70% 0 0);">Panel de entregas</div>
       <div style="font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:{{ statusColor }};">● {{ status }}</div>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #2a2a2a;">
+    <nav aria-label="Secciones del panel" style="display:flex;flex-direction:column;border-bottom:1px solid #2a2a2a;">
       <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
-        <div onClick="{{ t.select }}" style="cursor:pointer;padding:14px 0;text-align:center;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:{{ t.color }};border-bottom:2px solid {{ t.line }};margin-bottom:-1px;">{{ t.label }}</div>
+        <button type="button" onClick="{{ t.select }}" aria-current="{{ t.current }}" style="cursor:pointer;display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;text-align:left;width:100%;padding:13px 22px 13px 20px;border:0;border-left:2px solid {{ t.line }};border-top:1px solid #2a2a2a;background:{{ t.bg }};color:{{ t.color }};font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;" style-hover="color:#EBEBEB;">
+          <span style="font-size:10px;letter-spacing:0.08em;opacity:.65;">{{ t.num }}</span><span>{{ t.label }}</span><span style="letter-spacing:0;">{{ t.count }}</span>
+        </button>
       </sc-for>
-    </div>
+    </nav>
     <sc-if value="{{ isEntregas }}" hint-placeholder-val="{{ true }}">
     <div style="padding:18px 22px 8px;">
       <div onClick="{{ addNew }}" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;background:#EBEBEB;color:#101010;padding:12px 16px;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;" style-hover="background:#ffffff;">Nueva entrega <span style="font-size:16px;">+</span></div>
@@ -104,7 +106,7 @@
     <div style="display:flex;flex-direction:column;gap:12px;background:#101010;color:#EBEBEB;padding:22px;">
       <div style="font-size:11px;letter-spacing:0.22em;text-transform:uppercase;">Enlace para la pareja</div>
       <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:oklch(75% 0 0);flex-wrap:wrap;">
-        <span>{{ baseShown }}?</span>
+        <span>{{ baseShown }}</span>
         <input type="text" value="{{ slug }}" onChange="{{ onSlug }}" placeholder="perla-ricardo" style="flex:1;min-width:160px;background:#1c1c1c;border:1px solid #353535;color:#EBEBEB;padding:8px 10px;font-size:13px;"/>
       </label>
       <div style="font-size:11px;color:oklch(70% 0.12 25);min-height:0;">{{ slugError }}</div>
@@ -254,7 +256,7 @@
     <div style="display:flex;flex-direction:column;gap:12px;background:#101010;color:#EBEBEB;padding:22px;">
       <div style="font-size:11px;letter-spacing:0.22em;text-transform:uppercase;">Enlace para la pareja</div>
       <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:oklch(75% 0 0);flex-wrap:wrap;">
-        <span>{{ pBaseShown }}?</span>
+        <span>{{ pBaseShown }}</span>
         <input type="text" value="{{ pSlug }}" onChange="{{ pOnSlug }}" placeholder="perla-ricardo" style="flex:1;min-width:160px;background:#1c1c1c;border:1px solid #353535;color:#EBEBEB;padding:8px 10px;font-size:13px;"/>
       </label>
       <div style="font-size:11px;color:oklch(70% 0.12 25);">{{ slugError }}</div>
@@ -940,8 +942,9 @@ class Component extends DCLogic {
           toggle: () => this.pPatch((x) => { const a = x.addons || []; x.addons = a.includes(id) ? a.filter((y) => y !== id) : [...a, id]; return x; }),
         };
       }),
-      tabs: [["entregas", "Entregas"], ["cotiz", leadsL.length ? `Cotizar (${leadsL.length})` : "Cotizar"], ["films", "Films"], ["resenas", pending ? `Reseñas (${pending})` : "Reseñas"]].map(([k, label]) => ({
-        label, color: tab === k ? "#EBEBEB" : "oklch(60% 0 0)", line: tab === k ? "#EBEBEB" : "transparent",
+      tabs: [["entregas", "Entregas"], ["cotiz", "Cotizar", leadsL.length], ["films", "Films"], ["resenas", "Reseñas", pending]].map(([k, label, n], idx) => ({
+        label, num: "0" + (idx + 1), count: n || "", current: tab === k ? "page" : "false",
+        color: tab === k ? "#EBEBEB" : "oklch(68% 0 0)", line: tab === k ? "#EBEBEB" : "transparent", bg: tab === k ? "#1c1c1c" : "transparent",
         select: () => { this.setState({ tab: k }); if (k === "resenas") this.fetchReviews(); if (k === "cotiz") this.fetchCotiz(); if (k === "films") this.fetchFilms(); },
       })),
       reviewSummary: `${allR.length} en total · ${pending} por aprobar`,
