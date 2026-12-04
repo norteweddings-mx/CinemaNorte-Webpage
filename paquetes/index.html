@@ -491,7 +491,7 @@ class Component extends DCLogic {
       plannerFilter: pl && pl.mono !== false ? "brightness(0) invert(1)" : "none",
       kicker: d.coupleNames ? "Una propuesta para" : pl ? "Guía de paquetes · en colaboración con " + pl.name : "Guía de precios y paquetes · 2027",
       couple,
-      note: (pl && (pl.message || pl.name + " nos presentó. Aquí están nuestros paquetes para su boda; elijan el que más se parezca a ustedes y súmenle lo que quieran.")) || d.note || "Gracias por pensar en nosotros para contar su historia. Aquí están nuestros paquetes para su boda; elijan el que más se parezca a ustedes y súmenle lo que quieran.",
+      note: (pl && (pl.message || pl.name + " nos presentó. Aquí están nuestros paquetes para su boda; elijan el que más se parezca a ustedes y súmenle lo que quieran.")) || d.note || (d.coupleNames ? "Gracias por pensar en nosotros para contar su historia. Aquí están nuestros paquetes para su boda; elijan el que más se parezca a ustedes y súmenle lo que quieran." : "Gracias por pensar en nosotros. Elijan el paquete que más se parezca a ustedes."),
       date: d.date || "", hasDate: !!d.date,
       venue: d.venue || "", hasVenue: !!d.venue,
       expires: d.expires || "", hasExpires: !!d.expires,
