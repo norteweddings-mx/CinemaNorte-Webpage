@@ -1,6 +1,7 @@
 {
   "crons": [{ "path": "/api/ping", "schedule": "0 12 * * *" }],
   "rewrites": [
+    { "source": "/planners/:slug", "destination": "/paquetes/index.html" },
     { "source": "/paquetes/:slug", "destination": "/paquetes/index.html" },
     { "source": "/entrega/:slug", "destination": "/entrega/index.html" },
     { "source": "/portafolio", "destination": "/index.html" },

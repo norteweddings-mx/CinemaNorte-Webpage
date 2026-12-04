@@ -73,7 +73,13 @@
     </sc-if>
     <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(16,16,16,0.55) 0%, rgba(16,16,16,0.25) 35%, rgba(16,16,16,0.85) 100%);"></div>
     <div style="position:relative;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;">
-      <img src="/assets/logo-horizontal.svg" alt="Cinema Norte" style="height:22px;filter:brightness(0) invert(1);"/>
+      <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+        <img src="/assets/logo-horizontal.svg" alt="Cinema Norte" style="height:22px;filter:brightness(0) invert(1);"/>
+        <sc-if value="{{ hasPlannerLogo }}" hint-placeholder-val="{{ false }}">
+          <span aria-hidden="true">×</span>
+          <img src="{{ plannerLogo }}" alt="{{ plannerName }}" style="max-height:52px;max-width:180px;object-fit:contain;filter:{{ plannerFilter }};"/>
+        </sc-if>
+      </div>
       <div data-hide-m>Wedding · 2027</div>
     </div>
     <div style="position:relative;max-width:1240px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:28px;">
@@ -327,7 +333,7 @@ const gcalUrl = (iso, p) => {
 const money = (n) => "$" + Math.round(n).toLocaleString("es-MX") + " MXN";
 
 class Component extends DCLogic {
-  state = { pick: null, extras: null, form: {}, sent: false, sending: false, catalog: undefined };
+  state = { pick: null, extras: null, form: {}, sent: false, sending: false, catalog: undefined, planner: null, plannerLoading: false };
   readHash() {
     try {
       const m = location.hash.match(/[#&]d=([^&]+)/);
@@ -337,7 +343,23 @@ class Component extends DCLogic {
   }
   data = this.readHash();
   onHash = () => { this.data = this.readHash(); this.setState({ pick: null, extras: null }); };
+  // /planners/<nombre>: guía que comparte una wedding planner (precios vigentes + su logo).
+  plannerSlug() {
+    const p = location.pathname.split("/").filter(Boolean);
+    return p[0] === "planners" && p[1] && p[1] !== "index.html" ? decodeURIComponent(p[1]).toLowerCase() : "";
+  }
+  async loadPlanner(slug) {
+    this.setState({ plannerLoading: true });
+    let planner = null;
+    try {
+      const r = await fetch(SB_URL + "/rest/v1/rpc/get_planner", { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_slug: slug }), signal: AbortSignal.timeout(5000) });
+      const d = r.ok ? await r.json() : null;
+      if (d && d.name) { planner = d; const t = "Cinema Norte · En colaboración con " + d.name; document.title = t; setTimeout(() => { document.title = t; }, 400); }
+    } catch (e) {}
+    this.setState({ planner, plannerLoading: false });
+  }
   slug() {
+    if (this.plannerSlug()) return "";
     const q = location.search.slice(1);
     const seg = q.split("&").find((x) => x && !x.includes("="));
     if (seg) return decodeURIComponent(seg).toLowerCase();
@@ -367,6 +389,7 @@ class Component extends DCLogic {
   }
   componentDidMount() {
     this.loadCatalog();
+    if (this.plannerSlug()) this.loadPlanner(this.plannerSlug());
     this.slideT = setInterval(() => { if (this.photoCount > 1) this.setState((s) => ({ slide: (s.slide || 0) + 1 })); }, 6000);
     window.addEventListener("hashchange", this.onHash);
     const sl = this.slug();
@@ -384,6 +407,7 @@ class Component extends DCLogic {
     const rec = d.recommended || "estandar";
     const pick = this.state.pick || rec;
     const prices = d.prices || {};
+    const pl = this.state.planner;
     // Una propuesta usa la foto de precios guardada al crearla (`base`); la guía general usa los vigentes.
     const isProposal = Object.keys(this.data).length > 0;
     const base = (isProposal ? this.data.base : this.state.catalog) || {};
@@ -405,11 +429,11 @@ class Component extends DCLogic {
     const names = f.names ?? d.coupleNames ?? "";
     const summary = `${pkg.name}${chosenAddons.length ? " + " + chosenAddons.map((a) => (a.id === "hora" ? `${hours} hora(s) extra` : a.name)).join(", ") : ""}`;
     const wa = String(d.whatsapp || this.props.whatsapp || "528147924877").replace(/\D/g, "");
-    const waMsg = `Hola Cinema Norte, somos ${names || couple}${d.date ? ` (boda ${d.date})` : ""}. Nos interesa el ${summary}. Total: ${money(total)}.`;
+    const waMsg = `Hola Cinema Norte, somos ${names || couple}${d.date ? ` (boda ${d.date})` : ""}. Nos interesa el ${summary}. Total: ${money(total)}.${pl ? ` Venimos de parte de ${pl.name}.` : ""}`;
     const setF = (k) => (e) => { const v = e.target.value; this.setState((s) => ({ form: { ...s.form, [k]: v }, formError: "" })); };
 
     return {
-      remoteLoading: this.state.remote === "loading" || (!isProposal && this.state.catalog === undefined),
+      remoteLoading: this.state.plannerLoading || this.state.remote === "loading" || (!isProposal && this.state.catalog === undefined),
       ...(() => {
         const m = String(d.heroVideo || "").match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([a-z0-9]{6,}))?(?:[^"'\s]*?[?&]h=([a-z0-9]+))?/i);
         const v = m ? { id: m[1], h: m[3] || m[2] || "" } : HERO_VIMEO;
@@ -431,10 +455,12 @@ class Component extends DCLogic {
       })(),
       heroOpacity: this.state.heroOn ? 1 : 0,
       onHeroLoad: () => setTimeout(() => this.setState({ heroOn: true }), 900),
-      films: FILMS,
-      kicker: d.coupleNames ? "Una propuesta para" : "Guía de precios y paquetes · 2027",
+      films: pl && pl.films && pl.films.length ? pl.films : FILMS,
+      hasPlanner: !!pl, plannerName: pl ? pl.name : "", plannerLogo: (pl && pl.logo) || "", hasPlannerLogo: !!(pl && pl.logo),
+      plannerFilter: pl && pl.mono !== false ? "brightness(0) invert(1)" : "none",
+      kicker: d.coupleNames ? "Una propuesta para" : pl ? "Guía de paquetes · en colaboración con " + pl.name : "Guía de precios y paquetes · 2027",
       couple,
-      note: d.note || "Gracias por pensar en nosotros para contar su historia. Aquí están nuestros paquetes para su boda; elijan el que más se parezca a ustedes y súmenle lo que quieran.",
+      note: (pl && (pl.message || pl.name + " nos presentó. Aquí están nuestros paquetes para su boda; elijan el que más se parezca a ustedes y súmenle lo que quieran.")) || d.note || "Gracias por pensar en nosotros para contar su historia. Aquí están nuestros paquetes para su boda; elijan el que más se parezca a ustedes y súmenle lo que quieran.",
       date: d.date || "", hasDate: !!d.date,
       venue: d.venue || "", hasVenue: !!d.venue,
       expires: d.expires || "", hasExpires: !!d.expires,
@@ -512,26 +538,28 @@ class Component extends DCLogic {
           total, deposit, venue: d.venue || "",
           dateISO: f.date ?? toISO(d.date),
           link: location.origin + location.pathname + location.search,
+          ...(pl ? { planner: pl.name } : {}),
         };
         const gcal = gcalUrl(payload.dateISO, payload);
         try {
           await fetch(SB_URL + "/rest/v1/reservas", {
             method: "POST",
             headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
-            body: JSON.stringify({ propuesta_slug: this.slug() || null, data: payload }),
+            body: JSON.stringify({ propuesta_slug: pl ? "planner:" + this.plannerSlug() : this.slug() || null, data: payload }),
           }).catch(() => {});
           const r = await fetch("https://api.web3forms.com/submit", {
             method: "POST",
             headers: { "Content-Type": "application/json", Accept: "application/json" },
             body: JSON.stringify({
               access_key: W3F,
-              subject: `¡Quieren apartar! ${payload.names} — ${pkg.name}`,
+              subject: `¡Quieren apartar! ${payload.names} — ${pkg.name}${pl ? ` (vía ${pl.name})` : ""}`,
               from_name: "Cinema Norte — Propuestas",
               email: payload.email,
               Nombres: payload.names, Fecha: payload.date, Lugar: payload.venue, Correo: payload.email, Teléfono: payload.phone,
               Paquete: pkg.name, Extras: payload.addons.join(", ") || "Ninguno",
               Total: money(total), Anticipo: money(deposit),
               "Apartar en Google Calendar": gcal || "No eligieron fecha",
+              ...(pl ? { "Wedding planner": pl.name } : {}),
             }),
           });
           if (!r.ok) throw new Error();

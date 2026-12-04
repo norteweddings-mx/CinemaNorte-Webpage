@@ -82,6 +82,19 @@
       </sc-for>
     </div>
     </sc-if>
+    <sc-if value="{{ isPlanners }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:18px 22px 8px;">
+      <div onClick="{{ plNew }}" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;background:#EBEBEB;color:#101010;padding:12px 16px;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;" style-hover="background:#ffffff;">Nueva planner <span style="font-size:16px;">+</span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;padding:8px 0 24px;">
+      <sc-for list="{{ plList }}" as="e" hint-placeholder-count="2">
+        <div onClick="{{ e.select }}" style="cursor:pointer;padding:14px 22px;display:flex;flex-direction:column;gap:4px;background:{{ e.bg }};border-left:2px solid {{ e.line }};" style-hover="background:#1c1c1c;">
+          <div style="font-family:'Romie',serif;font-style:italic;font-size:19px;">{{ e.name }}</div>
+          <div style="font-size:11px;color:oklch(68% 0 0);">{{ e.meta }}</div>
+        </div>
+      </sc-for>
+    </div>
+    </sc-if>
     <div style="flex:1;"></div>
     <div style="padding:18px 22px 24px;border-top:1px solid #2a2a2a;display:flex;flex-direction:column;gap:12px;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:oklch(70% 0 0);">
       <div onClick="{{ backup }}" style="cursor:pointer;" style-hover="color:#EBEBEB;">↓ Descargar respaldo</div>
@@ -371,6 +384,72 @@
   </main>
   </sc-if>
 
+  <sc-if value="{{ isPlanners }}" hint-placeholder-val="{{ false }}">
+  <main data-scroll style="grid-column:2 / -1;overflow:auto;padding:32px 36px 80px;display:flex;flex-direction:column;gap:24px;max-width:760px;">
+    <div style="font-size:12px;color:oklch(45% 0.15 25);">{{ plError }}</div>
+    <sc-if value="{{ plEmpty }}" hint-placeholder-val="{{ true }}">
+      <div style="font-size:14px;line-height:1.7;color:#353535;">Cada planner tiene su propia guía para compartir con sus parejas: su logo, los films que elijas y los paquetes con precios vigentes. Elige una o crea una nueva. (La presentación para buscar planners está en <a href="/planners" target="_blank" rel="noopener" style="text-decoration:underline;">/planners</a> y es solo para ti.)</div>
+    </sc-if>
+    <sc-if value="{{ plHas }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:22px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+          <div style="font-family:'Romie',serif;font-style:italic;font-size:38px;line-height:1;">{{ plTitle }}</div>
+          <div onClick="{{ plDeleteClick }}" style="cursor:pointer;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:oklch(45% 0.15 25);">Eliminar</div>
+        </div>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;">Nombre de la planner
+          <input type="text" value="{{ plName }}" onChange="{{ plOnName }}" placeholder="Ana López" style="width:100%;background:#fff;border:1px solid oklch(82% 0 0);padding:11px 12px;font-size:14px;color:#101010;"/>
+        </label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;">Nombre en el enlace (/planners/…)
+          <input type="text" value="{{ plSlug }}" onChange="{{ plOnSlug }}" placeholder="ana-lopez" style="width:100%;background:#fff;border:1px solid oklch(82% 0 0);padding:11px 12px;font-size:14px;color:#101010;"/>
+        </label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;">Mensaje para sus parejas (opcional)
+          <textarea rows="4" value="{{ plMessage }}" onChange="{{ plOnMessage }}" placeholder="Vacío = “[Nombre] nos presentó…”" style="width:100%;resize:vertical;background:#fff;border:1px solid oklch(82% 0 0);padding:12px;font-size:14px;line-height:1.5;color:#101010;"></textarea>
+        </label>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;">Logo (PNG sin fondo o SVG)</div>
+          <input type="file" accept="image/png,image/svg+xml,image/webp,image/jpeg" onChange="{{ plOnLogo }}" aria-label="Subir logo de la planner"/>
+          <sc-if value="{{ plHasLogo }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+              <div style="background:#101010;padding:14px 20px;"><img src="{{ plLogoSrc }}" alt="Logo" style="max-height:52px;max-width:180px;object-fit:contain;display:block;filter:{{ plPreviewFilter }};"/></div>
+              <div onClick="{{ plMono }}" style="cursor:pointer;border:1px solid #101010;padding:9px 12px;font-size:12px;">{{ plMonoLabel }}</div>
+              <div onClick="{{ plNoLogo }}" style="cursor:pointer;font-size:12px;color:#535353;">Quitar</div>
+            </div>
+          </sc-if>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;">Films destacados · {{ plFilmsNote }}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <sc-for list="{{ plFilms }}" as="f" hint-placeholder-count="4">
+              <div onClick="{{ f.toggle }}" style="cursor:pointer;padding:10px 14px;border:1px solid #101010;background:{{ f.bg }};color:{{ f.fg }};font-size:12px;">{{ f.label }}</div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+          <div onClick="{{ plSaveClick }}" style="cursor:pointer;background:#101010;color:#EBEBEB;padding:13px 22px;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;">Guardar</div>
+          <div role="status" style="font-size:12px;">{{ plMsg }}</div>
+        </div>
+        <sc-if value="{{ plHasLink }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:12px;background:#101010;color:#EBEBEB;padding:22px;">
+            <div style="font-size:11px;letter-spacing:0.22em;text-transform:uppercase;">Su guía para parejas</div>
+            <div style="font-size:13px;word-break:break-all;">{{ plLink }}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;">
+              <div onClick="{{ plCopy }}" style="cursor:pointer;background:#EBEBEB;color:#101010;padding:12px 18px;">{{ plCopyLabel }}</div>
+              <a href="{{ plWa }}" target="_blank" rel="noopener" style="color:#EBEBEB;border:1px solid #535353;padding:12px 18px;">Enviar por WhatsApp ↗</a>
+              <a href="{{ plLink }}" target="_blank" rel="noopener" style="color:#EBEBEB;border:1px solid #535353;padding:12px 18px;">Abrir ↗</a>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:11px;letter-spacing:0.22em;text-transform:uppercase;">Parejas que quieren apartar desde su guía · {{ plCount }}</div>
+            <sc-for list="{{ plRequests }}" as="r" hint-placeholder-count="0">
+              <div style="background:#fff;border:1px solid oklch(85% 0 0);padding:12px;font-size:13px;">{{ r.text }}</div>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+  </main>
+  </sc-if>
+
   <sc-if value="{{ isResenas }}" hint-placeholder-val="{{ false }}">
   <main data-scroll style="grid-column:2 / -1;overflow:auto;padding:32px 36px 80px;display:flex;flex-direction:column;gap:28px;">
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;">
@@ -578,6 +657,49 @@ class Component extends DCLogic {
   async setApproved(id, approved) {
     this.setState({ reviews: (this.state.reviews || []).map((r) => (r.id === id ? { ...r, approved } : r)) });
     try { await this.api("resenas?id=eq." + id, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ approved }) }); } catch (e) { this.fetchReviews(); }
+  }
+  async fetchPlanners() {
+    try {
+      const rows = await this.api("planners?select=id,slug,data&order=updated_at.desc");
+      this.setState({ planners: (rows || []).map((r) => ({ ...r.data, id: r.id, slug: r.slug, slugTouched: true })), plError: "" });
+    } catch (e) { this.setState({ plError: "No pude cargar las planners. Revisa que exista la tabla en Supabase." }); }
+  }
+  plEdit(patch) {
+    this.setState((s) => {
+      const d = { ...s.plDraft, ...patch };
+      if (!d.slugTouched) d.slug = slugify(d.name);
+      return { plDraft: d, plMsg: "Cambios sin guardar" };
+    });
+  }
+  async plSave() {
+    const d = this.state.plDraft;
+    if (!d || !d.name.trim() || !d.slug) { this.setState({ plMsg: "Escribe el nombre de la planner." }); return; }
+    const { id, slug, slugTouched, ...data } = d;
+    this.setState({ plMsg: "Guardando…" });
+    try {
+      await this.api("planners", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id, slug, data, updated_at: new Date().toISOString() }) });
+      const saved = { ...d, slugTouched: true };
+      this.setState((s) => ({ planners: [saved, ...(s.planners || []).filter((x) => x.id !== id)], plDraft: saved, plSaved: saved.slug, plMsg: "Guardado ✓" }));
+    } catch (e) { this.setState({ plMsg: /duplicate|unique|23505/i.test(String(e.message)) ? "Ese enlace ya existe. Cámbialo." : "No se pudo guardar. Intenta de nuevo." }); }
+  }
+  async plDelete() {
+    const d = this.state.plDraft;
+    if (!d || !confirm("¿Eliminar a " + (d.name || "esta planner") + "? Su enlace dejará de mostrar su logo.")) return;
+    try { await this.api("planners?id=eq." + encodeURIComponent(d.id), { method: "DELETE" }); } catch (e) { this.setState({ plMsg: "No se pudo eliminar." }); return; }
+    this.setState((s) => ({ planners: (s.planners || []).filter((x) => x.id !== d.id), plDraft: null, plMsg: "" }));
+  }
+  // El logo se reduce y se guarda dentro del registro: no depende de permisos de Storage.
+  async plLogo(file) {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+      const w = img.naturalWidth || 600, h = img.naturalHeight || 300, k = Math.min(1, 600 / w, 300 / h);
+      const c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      this.plEdit({ logo: c.toDataURL("image/png") });
+    } catch (e) { this.setState({ plMsg: "No pude leer esa imagen. Usa PNG o SVG." }); }
+    finally { URL.revokeObjectURL(url); }
   }
   async fetchFilms() {
     try {
@@ -830,6 +952,41 @@ class Component extends DCLogic {
         return { filmsRows: rows, filmsSummary: fl.length + " films · " + Math.min(home, 6) + " en Inicio", addFilm: () => this.addFilm(), filmsError: this.state.filmsError || "", hasFilmsError: !!this.state.filmsError };
       })(),
       isResenas: tab === "resenas",
+      isPlanners: tab === "planners",
+      ...(() => {
+        const d = this.state.plDraft, root = ((this.state.baseUrl || "").trim() || "https://cinemanorte.com/entrega/").replace(/entrega\/?$/, "").replace(/\/?$/, "/");
+        const link = d && this.state.plSaved === d.slug ? root + "planners/" + d.slug : "";
+        const open = (x) => this.setState({ plDraft: { ...x }, plSaved: x.slug, plMsg: "", plCopied: false });
+        const chosen = (d && d.films) || [];
+        return {
+          plList: (this.state.planners || []).map((x) => ({ name: x.name, meta: "/planners/" + x.slug, bg: d && d.id === x.id ? "#1c1c1c" : "transparent", line: d && d.id === x.id ? "#EBEBEB" : "transparent", select: () => open(x) })),
+          plNew: () => this.setState({ plDraft: { id: Math.random().toString(36).slice(2, 10), slug: "", slugTouched: false, name: "", message: "", logo: "", mono: true, films: [] }, plSaved: null, plMsg: "" }),
+          plHas: !!d, plEmpty: !d, plError: this.state.plError || "", plMsg: this.state.plMsg || "",
+          plTitle: (d && d.name) || "Nueva planner", plName: (d && d.name) || "", plSlug: (d && d.slug) || "", plMessage: (d && d.message) || "",
+          plOnName: (e) => this.plEdit({ name: e.target.value }),
+          plOnSlug: (e) => this.plEdit({ slug: slugify(e.target.value) || e.target.value.toLowerCase(), slugTouched: true }),
+          plOnMessage: (e) => this.plEdit({ message: e.target.value }),
+          plLogoSrc: (d && d.logo) || "", plHasLogo: !!(d && d.logo),
+          plOnLogo: (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ""; this.plLogo(f); },
+          plNoLogo: () => this.plEdit({ logo: "" }),
+          plMonoLabel: d && d.mono === false ? "Logo en sus colores" : "✓ Logo en blanco",
+          plMono: () => this.plEdit({ mono: d.mono === false }),
+          plPreviewFilter: d && d.mono === false ? "none" : "brightness(0) invert(1)",
+          plFilms: (this.state.films || []).filter((f) => f.url && f.visible !== false).map((f) => {
+            const on = chosen.some((c) => c.url === f.url);
+            return { label: (on ? "✓ " : "") + (f.title || "Sin título"), bg: on ? "#101010" : "transparent", fg: on ? "#EBEBEB" : "#101010",
+              toggle: () => this.plEdit({ films: on ? chosen.filter((c) => c.url !== f.url) : [...chosen, { title: f.title, year: f.year, url: f.url }] }) };
+          }),
+          plFilmsNote: chosen.length ? chosen.length + " elegidos" : "Sin elegir: se muestran los 3 de siempre.",
+          plSaveClick: () => this.plSave(), plDeleteClick: () => this.plDelete(),
+          plLink: link, plHasLink: !!link,
+          plCopyLabel: this.state.plCopied ? "Copiado ✓" : "Copiar enlace",
+          plCopy: () => { const done = () => this.setState({ plCopied: true }); if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, () => prompt("Copia el enlace:", link)); else prompt("Copia el enlace:", link); },
+          plWa: "https://wa.me/?text=" + encodeURIComponent("Les comparto su guía de Cinema Norte, lista para sus parejas: " + link),
+          plRequests: resv.filter((r) => d && r.propuesta_slug === "planner:" + d.slug).map((r) => { const x = r.data || {}; return { text: [x.names, x.date, x.package, x.phone, x.email].filter(Boolean).join(" · ") }; }),
+          plCount: resv.filter((r) => d && r.propuesta_slug === "planner:" + d.slug).length,
+        };
+      })(),
       isCotiz: tab === "cotiz",
       hasLeads: leadsL.length > 0,
       leadCount: leadsL.length,
@@ -942,10 +1099,10 @@ class Component extends DCLogic {
           toggle: () => this.pPatch((x) => { const a = x.addons || []; x.addons = a.includes(id) ? a.filter((y) => y !== id) : [...a, id]; return x; }),
         };
       }),
-      tabs: [["entregas", "Entregas"], ["cotiz", "Cotizar", leadsL.length], ["films", "Films"], ["resenas", "Reseñas", pending]].map(([k, label, n], idx) => ({
+      tabs: [["entregas", "Entregas"], ["cotiz", "Cotizar", leadsL.length], ["films", "Films"], ["resenas", "Reseñas", pending], ["planners", "Planners"]].map(([k, label, n], idx) => ({
         label, num: "0" + (idx + 1), count: n || "", current: tab === k ? "page" : "false",
         color: tab === k ? "#EBEBEB" : "oklch(68% 0 0)", line: tab === k ? "#EBEBEB" : "transparent", bg: tab === k ? "#1c1c1c" : "transparent",
-        select: () => { this.setState({ tab: k }); if (k === "resenas") this.fetchReviews(); if (k === "cotiz") this.fetchCotiz(); if (k === "films") this.fetchFilms(); },
+        select: () => { this.setState({ tab: k }); if (k === "resenas") this.fetchReviews(); if (k === "cotiz") this.fetchCotiz(); if (k === "films") this.fetchFilms(); if (k === "planners") { this.fetchPlanners(); this.fetchCotiz(); this.fetchFilms(); } },
       })),
       reviewSummary: `${allR.length} en total · ${pending} por aprobar`,
       reviewFilters: [["pendientes", "Por aprobar"], ["aprobadas", "Aprobadas"], ["todas", "Todas"]].map(([k, label]) => ({
