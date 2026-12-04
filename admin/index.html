@@ -399,6 +399,9 @@
         <label style="display:flex;flex-direction:column;gap:6px;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;">Nombre de la planner
           <input type="text" value="{{ plName }}" onChange="{{ plOnName }}" placeholder="Ana López" style="width:100%;background:#fff;border:1px solid oklch(82% 0 0);padding:11px 12px;font-size:14px;color:#101010;"/>
         </label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;">Subtítulo bajo su nombre (solo si no hay logo)
+          <input type="text" value="{{ plRole }}" onChange="{{ plOnRole }}" placeholder="Wedding Planner" style="width:100%;background:#fff;border:1px solid oklch(82% 0 0);padding:11px 12px;font-size:14px;color:#101010;"/>
+        </label>
         <label style="display:flex;flex-direction:column;gap:6px;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;">Nombre en el enlace (/planners/…)
           <input type="text" value="{{ plSlug }}" onChange="{{ plOnSlug }}" placeholder="ana-lopez" style="width:100%;background:#fff;border:1px solid oklch(82% 0 0);padding:11px 12px;font-size:14px;color:#101010;"/>
         </label>
@@ -960,9 +963,9 @@ class Component extends DCLogic {
         const chosen = (d && d.films) || [];
         return {
           plList: (this.state.planners || []).map((x) => ({ name: x.name, meta: "/planners/" + x.slug, bg: d && d.id === x.id ? "#1c1c1c" : "transparent", line: d && d.id === x.id ? "#EBEBEB" : "transparent", select: () => open(x) })),
-          plNew: () => this.setState({ plDraft: { id: Math.random().toString(36).slice(2, 10), slug: "", slugTouched: false, name: "", message: "", logo: "", mono: true, films: [] }, plSaved: null, plMsg: "" }),
+          plNew: () => this.setState({ plDraft: { id: Math.random().toString(36).slice(2, 10), slug: "", slugTouched: false, name: "", role: "", message: "", logo: "", mono: true, films: [] }, plSaved: null, plMsg: "" }),
           plHas: !!d, plEmpty: !d, plError: this.state.plError || "", plMsg: this.state.plMsg || "",
-          plTitle: (d && d.name) || "Nueva planner", plName: (d && d.name) || "", plSlug: (d && d.slug) || "", plMessage: (d && d.message) || "",
+          plTitle: (d && d.name) || "Nueva planner", plName: (d && d.name) || "", plSlug: (d && d.slug) || "", plRole: (d && d.role) || "", plOnRole: (e) => this.plEdit({ role: e.target.value }), plMessage: (d && d.message) || "",
           plOnName: (e) => this.plEdit({ name: e.target.value }),
           plOnSlug: (e) => this.plEdit({ slug: slugify(e.target.value) || e.target.value.toLowerCase(), slugTouched: true }),
           plOnMessage: (e) => this.plEdit({ message: e.target.value }),
