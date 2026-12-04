@@ -74,9 +74,10 @@
       </div>
     </sc-if>
     <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(16,16,16,0.55) 0%, rgba(16,16,16,0.25) 35%, rgba(16,16,16,0.85) 100%);"></div>
-    <sc-if value="{{ hasPlanner }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;background:rgba(16,16,16,0.4);"></div></sc-if>
+    <sc-if value="{{ dimHero }}" hint-placeholder-val="{{ true }}"><div style="position:absolute;inset:0;background:rgba(16,16,16,0.4);"></div></sc-if>
     <div style="position:relative;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;">
-      <sc-if value="{{ notPlanner }}" hint-placeholder-val="{{ true }}"><img src="/assets/logo-horizontal.svg" alt="Cinema Norte" style="height:22px;filter:brightness(0) invert(1);"/></sc-if>
+      <sc-if value="{{ isPersonal }}" hint-placeholder-val="{{ false }}"><img src="/assets/logo-horizontal.svg" alt="Cinema Norte" style="height:22px;filter:brightness(0) invert(1);"/></sc-if>
+      <sc-if value="{{ isGeneral }}" hint-placeholder-val="{{ true }}"><div>Guía de precios y paquetes</div></sc-if>
       <sc-if value="{{ hasPlanner }}" hint-placeholder-val="{{ false }}"><div>Una colaboración</div></sc-if>
       <div data-hide-m>Wedding · 2027</div>
     </div>
@@ -95,6 +96,15 @@
         <img data-reveal src="/assets/logo-block.svg" alt="Cinema Norte" style="justify-self:start;width:clamp(200px,24vw,390px);max-width:100%;filter:brightness(0) invert(1);"/>
       </div>
     </sc-if>
+    <sc-if value="{{ isGeneral }}" hint-placeholder-val="{{ true }}">
+      <div style="position:relative;display:flex;justify-content:center;">
+        <img data-reveal src="/assets/logo-block.svg" alt="Cinema Norte" style="width:clamp(250px,34vw,520px);max-width:100%;filter:brightness(0) invert(1);"/>
+      </div>
+      <div style="position:relative;max-width:900px;width:100%;margin:0 auto;border-top:1px solid rgba(235,235,235,0.35);padding-top:36px;text-align:center;">
+        <div data-reveal style="font-family:'Romie',serif;font-size:clamp(24px,2.9vw,40px);line-height:1.4;text-wrap:balance;white-space:pre-line;">{{ note }}</div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ notGeneral }}" hint-placeholder-val="{{ false }}">
     <div style="position:relative;max-width:1240px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:28px;">
       <sc-if value="{{ notPlanner }}" hint-placeholder-val="{{ true }}">
         <div data-reveal style="font-size:11px;letter-spacing:0.22em;text-transform:uppercase;">{{ kicker }}</div>
@@ -112,6 +122,7 @@
         </div>
       </div>
     </div>
+    </sc-if>
   </section>
 
   <section data-screen-label="Historias" data-pad style="background:#101010;color:#EBEBEB;padding:clamp(80px,10vw,130px) 56px;">
@@ -474,7 +485,7 @@ class Component extends DCLogic {
       heroOpacity: this.state.heroOn ? 1 : 0,
       onHeroLoad: () => setTimeout(() => this.setState({ heroOn: true }), 900),
       films: pl && pl.films && pl.films.length ? pl.films : FILMS,
-      hasPlanner: !!pl, notPlanner: !pl, plannerName: pl ? pl.name : "", plannerLogo: (pl && pl.logo) || "", hasPlannerLogo: !!(pl && pl.logo),
+      hasPlanner: !!pl, notPlanner: !pl, isPersonal: !pl && !!d.coupleNames, isGeneral: !pl && !d.coupleNames, notGeneral: !!pl || !!d.coupleNames, dimHero: !!pl || !d.coupleNames, plannerName: pl ? pl.name : "", plannerLogo: (pl && pl.logo) || "", hasPlannerLogo: !!(pl && pl.logo),
       hasPlannerName: !!pl && !pl.logo, plannerRole: !!pl && !!(pl.role || !/planner/i.test(pl.name)), plannerRoleText: (pl && pl.role) || "Wedding Planner",
       plannerFirst: pl ? pl.name.trim().split(/\s+/)[0] : "", plannerRest: pl ? pl.name.trim().split(/\s+/).slice(1).join(" ") : "",
       plannerFilter: pl && pl.mono !== false ? "brightness(0) invert(1)" : "none",
