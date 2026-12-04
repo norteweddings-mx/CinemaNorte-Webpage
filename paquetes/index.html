@@ -265,6 +265,8 @@
 const SB_URL = "https://jrkemmxsjdjgautqbjvn.supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impya2VtbXhzamRqZ2F1dHFianZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE5OTk4MjEsImV4cCI6MjEwNzU3NTgyMX0.dCwpAwrCAjs725LIQfRURr6RmU2m2FzxCi1OLrXwmoU";
 const W3F = "d2425ae0-33de-4536-b093-91a961216e8b";
+// OJO: estos precios y textos son los de las propuestas anteriores a "precios generales" (no tienen `base`). No editarlos:
+// los precios vigentes se cambian en /admin (tabla ajustes de Supabase).
 const PACKAGES = [
   { id: "basico", name: "Paquete Básico", price: 10000, items: ["Cobertura de aprox. 6 horas", "Galería online privada para ver y descargar", "Film documental de aprox. 4 a 5 min"] },
   { id: "estandar", name: "Paquete Estándar", price: 13000, items: ["Cobertura de aprox. 8 horas", "Galería online privada para ver y descargar", "Film documental de aprox. 7 a 8 min", "Highlight cinematográfico de aprox. 1 a 3 min", "Reel vertical para redes de aprox. 30 s", "Tomas aéreas con drone"] },
@@ -325,7 +327,7 @@ const gcalUrl = (iso, p) => {
 const money = (n) => "$" + Math.round(n).toLocaleString("es-MX") + " MXN";
 
 class Component extends DCLogic {
-  state = { pick: null, extras: null, form: {}, sent: false, sending: false };
+  state = { pick: null, extras: null, form: {}, sent: false, sending: false, catalog: undefined };
   readHash() {
     try {
       const m = location.hash.match(/[#&]d=([^&]+)/);
@@ -355,7 +357,16 @@ class Component extends DCLogic {
     } catch (e) {}
     this.setState({ remote: "ok", pick: null, extras: null });
   }
+  async loadCatalog() {
+    let catalog = {};
+    try {
+      const r = await fetch(SB_URL + "/rest/v1/ajustes?id=eq.catalogo&select=data", { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY }, signal: AbortSignal.timeout(5000) });
+      if (r.ok) catalog = ((await r.json())[0] || {}).data || {};
+    } catch (e) {}
+    this.setState({ catalog });
+  }
   componentDidMount() {
+    this.loadCatalog();
     this.slideT = setInterval(() => { if (this.photoCount > 1) this.setState((s) => ({ slide: (s.slide || 0) + 1 })); }, 6000);
     window.addEventListener("hashchange", this.onHash);
     const sl = this.slug();
@@ -373,10 +384,15 @@ class Component extends DCLogic {
     const rec = d.recommended || "estandar";
     const pick = this.state.pick || rec;
     const prices = d.prices || {};
+    // Una propuesta usa la foto de precios guardada al crearla (`base`); la guía general usa los vigentes.
+    const isProposal = Object.keys(this.data).length > 0;
+    const base = (isProposal ? this.data.base : this.state.catalog) || {};
+    const catalog = PACKAGES.map((p) => ({ ...p, price: Number(base.prices?.[p.id]) || p.price, items: base.items?.[p.id]?.length ? base.items[p.id] : p.items }));
+    const extrasList = ADDONS.map((a) => ({ ...a, price: Number(base.prices?.[a.id]) || a.price }));
     const extras = this.state.extras || (d.addons || []).reduce((o, id) => ({ ...o, [id]: id === "hora" ? 1 : true }), {});
-    const pkg = PACKAGES.find((p) => p.id === pick);
+    const pkg = catalog.find((p) => p.id === pick);
     const priceOf = (p) => (prices[p.id] ? Number(prices[p.id]) : p.price);
-    const availableAddons = ADDONS.filter((a) => !(a.notWith || []).includes(pick));
+    const availableAddons = extrasList.filter((a) => !(a.notWith || []).includes(pick));
     const chosenAddons = availableAddons.filter((a) => extras[a.id]);
     const hours = Number(extras.hora) || 0;
     const travel = Number(d.travel) || 0;
@@ -393,7 +409,7 @@ class Component extends DCLogic {
     const setF = (k) => (e) => { const v = e.target.value; this.setState((s) => ({ form: { ...s.form, [k]: v }, formError: "" })); };
 
     return {
-      remoteLoading: this.state.remote === "loading",
+      remoteLoading: this.state.remote === "loading" || (!isProposal && this.state.catalog === undefined),
       ...(() => {
         const m = String(d.heroVideo || "").match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([a-z0-9]{6,}))?(?:[^"'\s]*?[?&]h=([a-z0-9]+))?/i);
         const v = m ? { id: m[1], h: m[3] || m[2] || "" } : HERO_VIMEO;
@@ -422,7 +438,7 @@ class Component extends DCLogic {
       date: d.date || "", hasDate: !!d.date,
       venue: d.venue || "", hasVenue: !!d.venue,
       expires: d.expires || "", hasExpires: !!d.expires,
-      packages: PACKAGES.map((p, i) => {
+      packages: catalog.map((p, i) => {
         const sel = p.id === pick;
         return {
           num: String(i + 1).padStart(2, "0"),

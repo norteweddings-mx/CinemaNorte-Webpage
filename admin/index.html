@@ -179,6 +179,40 @@
 
   <sc-if value="{{ isCotiz }}" hint-placeholder-val="{{ false }}">
   <main data-scroll style="overflow:auto;padding:32px 36px 80px;display:flex;flex-direction:column;gap:36px;">
+    <div style="display:flex;flex-direction:column;gap:16px;background:#fff;border:1px solid #101010;padding:18px;">
+      <div onClick="{{ catToggle }}" style="cursor:pointer;display:flex;justify-content:space-between;gap:12px;font-size:11px;letter-spacing:0.22em;text-transform:uppercase;"><span>Precios y paquetes generales</span><span>{{ catArrow }}</span></div>
+      <sc-if value="{{ catOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div style="font-size:12px;line-height:1.6;color:#535353;">Se usan en cinemanorte.com/paquetes y en las propuestas que crees a partir de ahora. Las propuestas ya creadas conservan sus precios. Precios en MXN, sin signos; vacío = precio original.</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+            <sc-for list="{{ catPackages }}" as="c" hint-placeholder-count="3">
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <label style="display:flex;flex-direction:column;gap:6px;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;">{{ c.name }}
+                  <input type="text" inputmode="numeric" value="{{ c.price }}" onChange="{{ c.onPrice }}" style="width:100%;background:#fff;border:1px solid oklch(82% 0 0);padding:10px;font-size:14px;color:#101010;"/>
+                </label>
+                <textarea rows="7" aria-label="Contenido del paquete" value="{{ c.items }}" onChange="{{ c.onItems }}" style="width:100%;resize:vertical;background:#fff;border:1px solid oklch(82% 0 0);padding:9px 10px;font-size:12px;line-height:1.5;color:#101010;"></textarea>
+              </div>
+            </sc-for>
+          </div>
+          <div style="font-size:11px;letter-spacing:0.22em;text-transform:uppercase;">Extras</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;">
+            <sc-for list="{{ catExtras }}" as="x" hint-placeholder-count="5">
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;">{{ x.name }}
+                <input type="text" inputmode="numeric" value="{{ x.price }}" onChange="{{ x.onPrice }}" style="width:100%;background:#fff;border:1px solid oklch(82% 0 0);padding:10px;font-size:14px;color:#101010;"/>
+              </label>
+            </sc-for>
+          </div>
+          <sc-if value="{{ catDirty }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;gap:16px;align-items:center;">
+              <div onClick="{{ catSave }}" style="cursor:pointer;background:#101010;color:#EBEBEB;padding:12px 18px;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;">Guardar precios</div>
+              <div onClick="{{ catDiscard }}" style="cursor:pointer;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:#535353;">Descartar</div>
+            </div>
+          </sc-if>
+          <div role="status" style="font-size:12px;color:#353535;">{{ catMsg }}</div>
+        </div>
+      </sc-if>
+    </div>
+
     <sc-if value="{{ hasLeads }}" hint-placeholder-val="{{ false }}">
       <div style="display:flex;flex-direction:column;gap:14px;">
         <div style="font-size:11px;letter-spacing:0.22em;text-transform:uppercase;padding-bottom:10px;border-bottom:1px solid oklch(80% 0 0);">Solicitudes nuevas · {{ leadCount }}</div>
@@ -408,8 +442,12 @@ const PKG_ITEMS = {
   estandar: ["Cobertura de aprox. 8 horas", "Galería online privada para ver y descargar", "Film documental de aprox. 7 a 8 min", "Highlight cinematográfico de aprox. 1 a 3 min", "Reel vertical para redes de aprox. 30 s", "Tomas aéreas con drone"],
   allinone: ["Cobertura de todo el día, aprox. 10 horas", "Galería online privada para ver y descargar", "Film documental de aprox. 15 min", "Highlight cinematográfico de aprox. 1 a 3 min", "Reel vertical para redes de aprox. 1 min", "Tomas aéreas con drone"],
 };
-const PKGS = [["basico", "Básico", 10000], ["estandar", "Estándar", 13000], ["allinone", "All in One", 18000]];
-const ADDS = [["couple", "Couple Shoot · $3,500 MXN"], ["hora", "Hora extra · $2,000 MXN"], ["edit", "Extra Edit · $1,000 MXN"], ["ceremonia", "Video de Ceremonia · $3,000 MXN"], ["drone", "Drone · $1,500 MXN"]];
+const PKGS = [["basico", "Básico"], ["estandar", "Estándar"], ["allinone", "All in One"]];
+const ADDS = [["couple", "Couple Shoot"], ["hora", "Hora extra"], ["edit", "Extra Edit"], ["ceremonia", "Video de Ceremonia"], ["drone", "Drone"]];
+// Precios de las propuestas sin `base` (anteriores a "precios generales"). No editarlos: los vigentes se cambian en el panel.
+const BASE_PRICES = { basico: 10000, estandar: 13000, allinone: 18000, couple: 3500, hora: 2000, edit: 1000, ceremonia: 3000, drone: 1500 };
+const mergeBase = (c) => ({ prices: { ...BASE_PRICES, ...((c && c.prices) || {}) }, items: { ...PKG_ITEMS, ...((c && c.items) || {}) } });
+const mxn = (n) => "$" + Number(n).toLocaleString("es-MX") + " MXN";
 const PGROUPS = [
   { title: "Pareja", fields: [
     ["coupleNames", "Nombres", "Perla & Ricardo"], ["date", "Fecha", "14 · 02 · 2027"], ["venue", "Lugar", "Hacienda La Joya"],
@@ -460,7 +498,34 @@ class Component extends DCLogic {
     return { waNumber, session, items: [], current: null, baseUrl, status: session ? "Conectando…" : "", copied: false, loading: !!session };
   }
   componentDidMount() { if (this.state.session) { this.fetchAll(); this.fetchReviews(); this.fetchCotiz(); this.fetchFilms(); } }
+  async loadCatalog() {
+    try {
+      const rows = await this.api("ajustes?id=eq.catalogo&select=data");
+      this.setState({ catalog: (rows && rows[0] && rows[0].data) || {}, catError: "" });
+    } catch (e) { this.setState({ catError: "No pude cargar los precios generales. Recarga la página." }); }
+  }
+  async saveCatalog() {
+    const cur = this.state.catalog, draft = this.state.catDraft;
+    if (!cur || !draft) return;
+    const prices = { ...(cur.prices || {}) }, items = { ...(cur.items || {}) };
+    Object.entries(draft.prices).forEach(([id, v]) => { if (Number(v) > 0) prices[id] = Number(v); else delete prices[id]; });
+    Object.entries(draft.items).forEach(([id, v]) => { const l = v.split("\n").map((x) => x.trim()).filter(Boolean); if (l.length) items[id] = l; else delete items[id]; });
+    if (!confirm("Los cambios se publican en /paquetes y aplican a las propuestas nuevas. ¿Guardar?")) return;
+    this.setState({ catMsg: "Guardando…" });
+    try {
+      const data = { prices, items };
+      await this.api("ajustes", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: "catalogo", data, updated_at: new Date().toISOString() }) });
+      this.setState({ catalog: data, catDraft: null, catMsg: "Guardado ✓" });
+    } catch (e) { this.setState({ catMsg: "No se pudo guardar. Intenta de nuevo." }); }
+  }
+  // Foto de precios y contenido vigentes que se queda con cada propuesta nueva.
+  newBase() {
+    if (this.state.catalog) return mergeBase(this.state.catalog);
+    alert("Los precios generales aún no cargan. Espera un momento o recarga la página.");
+    return null;
+  }
   async fetchCotiz() {
+    this.loadCatalog();
     try {
       const [rows, leads, reservas] = await Promise.all([
         this.api("propuestas?select=id,slug,data&order=updated_at.desc"),
@@ -489,7 +554,7 @@ class Component extends DCLogic {
   pPatch(fn) {
     let c = this.pCur();
     const isNew = !c;
-    if (isNew) c = PBLANK();
+    if (isNew) { const base = this.newBase(); if (!base) return; c = { ...PBLANK(), base }; }
     const next = fn({ ...c });
     if (!next.slugTouched) next.slug = slugify(next.coupleNames) || next.id;
     const list = this.state.pItems || [];
@@ -497,10 +562,13 @@ class Component extends DCLogic {
     this.pQueue(next);
   }
   pAdd(seed) {
-    const n = { ...PBLANK(), ...seed };
+    const base = this.newBase();
+    if (!base) return false;
+    const n = { ...PBLANK(), ...seed, base };
     n.slug = slugify(n.coupleNames) || n.id;
     this.setState({ pItems: [n, ...(this.state.pItems || [])], pCurrent: n.id, tab: "cotiz" });
     this.pQueue(n);
+    return true;
   }
   async fetchReviews() {
     try { const reviews = await this.api("resenas?select=*&order=created_at.desc"); this.setState({ reviews: reviews || [] }); } catch (e) {}
@@ -772,7 +840,7 @@ class Component extends DCLogic {
           info: [d.fecha, d.lugar, d.correo, d.telefono].filter(Boolean).join(" · "),
           msg: d.mensaje || "", hasMsg: !!d.mensaje,
           create: () => {
-            this.pAdd({ coupleNames: names, date: d.fecha || "", venue: d.lugar || "", email: d.correo || "", phone: d.telefono || "" });
+            if (!this.pAdd({ coupleNames: names, date: d.fecha || "", venue: d.lugar || "", email: d.correo || "", phone: d.telefono || "" })) return;
             this.api("leads?id=eq." + l.id, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ archived: true }) }).catch(() => {});
             this.setState({ leads: leadsL.filter((x) => x.id !== l.id) });
           },
@@ -827,7 +895,7 @@ class Component extends DCLogic {
       pCopyLabel: this.state.pCopied ? "Copiado ✓" : "Copiar enlace",
       pCopy: () => copy(pShare, "pCopied"),
       pWaSend: pc ? `https://wa.me/${String(pc.phone || "").replace(/\D/g, "").replace(/^(\d{10})$/, "52$1")}?text=${encodeURIComponent(`¡Hola ${pc.coupleNames || ""}! Les comparto su propuesta personalizada de Cinema Norte: ${pShare}`)}` : "#",
-      pPreviewUrl: (inProject ? "Paquetes.dc.html" : pBase) + "#d=" + pEnc(pc || PBLANK()),
+      pPreviewUrl: (inProject ? "Paquetes.dc.html" : pBase) + "#d=" + pEnc(pc || { ...PBLANK(), base: mergeBase(this.state.catalog) }),
       pGroups: PGROUPS.map((g) => ({
         title: g.title,
         fields: g.fields.map(([key, label, placeholder, wide, multiline]) => ({
@@ -836,15 +904,30 @@ class Component extends DCLogic {
           onChange: (e) => { const v = e.target.value; this.pPatch((x) => { x[key] = v; return x; }); },
         })),
       })),
-      pPackages: PKGS.map(([id, name, price]) => {
+      ...(() => {
+        const cat = mergeBase(this.state.catalog), draft = this.state.catDraft || { prices: {}, items: {} };
+        const edit = (kind, id) => (e) => { const v = kind === "prices" ? e.target.value.replace(/[^\d]/g, "") : e.target.value; this.setState((s) => { const d = s.catDraft || { prices: {}, items: {} }; return { catDraft: { ...d, [kind]: { ...d[kind], [id]: v } }, catMsg: "" }; }); };
+        const row = ([id, name]) => ({ name, price: draft.prices[id] ?? String(cat.prices[id]), onPrice: edit("prices", id) });
+        return {
+          catOpen: !!this.state.catOpen, catToggle: () => this.setState({ catOpen: !this.state.catOpen }),
+          catArrow: this.state.catOpen ? "▴" : "▾",
+          catPackages: PKGS.map((p) => ({ ...row(p), items: draft.items[p[0]] ?? cat.items[p[0]].join("\n"), onItems: edit("items", p[0]) })),
+          catExtras: ADDS.map(row),
+          catSave: () => this.saveCatalog(), catDirty: !!this.state.catDraft,
+          catMsg: this.state.catError || this.state.catMsg || (this.state.catDraft ? "Cambios sin guardar" : ""),
+          catDiscard: () => this.setState({ catDraft: null, catMsg: "" }),
+        };
+      })(),
+      pPackages: PKGS.map(([id, name]) => {
+        const base = mergeBase(pc ? pc.base : this.state.catalog), price = base.prices[id];
         const on = pc && pc.recommended === id;
         return {
           name, mark: on ? "★ Recomendado" : "",
           bg: on ? "#101010" : "#fff", fg: on ? "#EBEBEB" : "#101010",
           value: (pc && pc.prices && pc.prices[id]) || "",
-          placeholder: "$" + price.toLocaleString("es-MX") + " MXN (normal)",
+          placeholder: mxn(price) + " (normal)",
           recommend: () => this.pPatch((x) => { x.recommended = id; return x; }),
-          items: ((pc && pc.items && pc.items[id]) || PKG_ITEMS[id]).join("\n"),
+          items: ((pc && pc.items && pc.items[id]) || base.items[id]).join("\n"),
           onItems: (e) => { const v = e.target.value.split("\n"); this.pPatch((x) => { x.items = { ...(x.items || {}), [id]: v }; return x; }); },
           reset: () => this.pPatch((x) => { const it = { ...(x.items || {}) }; delete it[id]; x.items = it; return x; }),
           onChange: (e) => { const v = e.target.value.replace(/[^\d]/g, ""); this.pPatch((x) => { x.prices = { ...(x.prices || {}), [id]: v }; if (!v) delete x.prices[id]; return x; }); },
@@ -853,7 +936,7 @@ class Component extends DCLogic {
       pAddons: ADDS.map(([id, label]) => {
         const on = pc && (pc.addons || []).includes(id);
         return {
-          label: (on ? "✓ " : "") + label, bg: on ? "#101010" : "transparent", fg: on ? "#EBEBEB" : "#101010",
+          label: (on ? "✓ " : "") + label + " · " + mxn(mergeBase(pc ? pc.base : this.state.catalog).prices[id]), bg: on ? "#101010" : "transparent", fg: on ? "#EBEBEB" : "#101010",
           toggle: () => this.pPatch((x) => { const a = x.addons || []; x.addons = a.includes(id) ? a.filter((y) => y !== id) : [...a, id]; return x; }),
         };
       }),
