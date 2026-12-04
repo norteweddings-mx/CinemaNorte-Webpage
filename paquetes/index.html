@@ -42,6 +42,7 @@
     @media (max-width:640px){
       [data-pad]{padding-left:22px !important;padding-right:22px !important;}
       [data-hide-m]{display:none !important;}
+      [data-lockup]{flex-direction:column !important;gap:18px !important;}
       [data-addon]{grid-template-columns:28px minmax(0,1fr) !important;row-gap:12px !important;}
       [data-addon-right]{grid-column:2 / -1 !important;justify-content:space-between !important;}
       [data-addon-right] > div:last-child{min-width:0 !important;}
@@ -72,28 +73,35 @@
       </div>
     </sc-if>
     <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(16,16,16,0.55) 0%, rgba(16,16,16,0.25) 35%, rgba(16,16,16,0.85) 100%);"></div>
+    <sc-if value="{{ hasPlanner }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;background:rgba(16,16,16,0.4);"></div></sc-if>
     <div style="position:relative;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;">
-      <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
-        <img src="/assets/logo-horizontal.svg" alt="Cinema Norte" style="height:22px;filter:brightness(0) invert(1);"/>
-        <sc-if value="{{ hasPlannerName }}" hint-placeholder-val="{{ false }}">
-          <div style="display:flex;align-items:center;gap:16px;">
-            <span aria-hidden="true">×</span>
-            <div style="display:flex;flex-direction:column;gap:4px;">
-              <span style="font-family:'Romie',serif;font-style:italic;font-size:26px;line-height:1;letter-spacing:0;text-transform:none;">{{ plannerName }}</span>
-              <sc-if value="{{ plannerRole }}" hint-placeholder-val="{{ true }}"><span style="font-size:9px;letter-spacing:0.32em;">Wedding Planner</span></sc-if>
-            </div>
-          </div>
-        </sc-if>
-        <sc-if value="{{ hasPlannerLogo }}" hint-placeholder-val="{{ false }}">
-          <span aria-hidden="true">×</span>
-          <img src="{{ plannerLogo }}" alt="{{ plannerName }}" style="max-height:52px;max-width:180px;object-fit:contain;filter:{{ plannerFilter }};"/>
-        </sc-if>
-      </div>
+      <sc-if value="{{ notPlanner }}" hint-placeholder-val="{{ true }}"><img src="/assets/logo-horizontal.svg" alt="Cinema Norte" style="height:22px;filter:brightness(0) invert(1);"/></sc-if>
+      <sc-if value="{{ hasPlanner }}" hint-placeholder-val="{{ false }}"><div>Una colaboración</div></sc-if>
       <div data-hide-m>Wedding · 2027</div>
     </div>
+    <sc-if value="{{ hasPlanner }}" hint-placeholder-val="{{ false }}">
+      <div data-lockup style="position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(24px,5vw,80px);text-align:center;max-width:1240px;width:100%;margin:0 auto;">
+        <div data-reveal style="display:flex;flex-direction:column;align-items:center;gap:16px;min-width:0;">
+          <sc-if value="{{ hasPlannerName }}" hint-placeholder-val="{{ true }}">
+            <div style="font-family:'Romie',serif;font-style:italic;font-size:clamp(64px,8vw,124px);line-height:0.94;text-wrap:balance;max-width:7.5em;">{{ plannerName }}</div>
+            <sc-if value="{{ plannerRole }}" hint-placeholder-val="{{ true }}"><div style="font-size:10px;letter-spacing:0.34em;text-transform:uppercase;">Wedding Planner</div></sc-if>
+          </sc-if>
+          <sc-if value="{{ hasPlannerLogo }}" hint-placeholder-val="{{ false }}">
+            <img src="{{ plannerLogo }}" alt="{{ plannerName }}" style="max-height:170px;max-width:min(70vw,340px);object-fit:contain;filter:{{ plannerFilter }};"/>
+          </sc-if>
+        </div>
+        <div data-reveal aria-hidden="true" style="font-family:'Romie',serif;font-size:34px;line-height:1;">×</div>
+        <img data-reveal src="/assets/logo-block.svg" alt="Cinema Norte" style="width:clamp(200px,24vw,330px);filter:brightness(0) invert(1);"/>
+      </div>
+    </sc-if>
     <div style="position:relative;max-width:1240px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:28px;">
-      <div data-reveal style="font-size:11px;letter-spacing:0.22em;text-transform:uppercase;">{{ kicker }}</div>
-      <div data-reveal style="font-family:'Romie',serif;font-style:italic;font-size:clamp(56px,9vw,140px);line-height:0.95;text-wrap:balance;">{{ couple }}</div>
+      <sc-if value="{{ notPlanner }}" hint-placeholder-val="{{ true }}">
+        <div data-reveal style="font-size:11px;letter-spacing:0.22em;text-transform:uppercase;">{{ kicker }}</div>
+        <div data-reveal style="font-family:'Romie',serif;font-style:italic;font-size:clamp(56px,9vw,140px);line-height:0.95;text-wrap:balance;">{{ couple }}</div>
+      </sc-if>
+      <sc-if value="{{ hasPlanner }}" hint-placeholder-val="{{ false }}">
+        <div data-reveal style="font-family:'Romie',serif;font-style:italic;font-size:clamp(34px,4vw,52px);line-height:1;margin-bottom:-4px;">{{ couple }}</div>
+      </sc-if>
       <div data-split style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:end;border-top:1px solid rgba(235,235,235,0.35);padding-top:28px;">
         <div data-reveal style="font-size:16px;line-height:1.7;color:oklch(90% 0 0);max-width:520px;text-wrap:pretty;white-space:pre-line;">{{ note }}</div>
         <div data-reveal style="display:flex;flex-direction:column;gap:10px;font-size:12px;letter-spacing:0.16em;text-transform:uppercase;align-items:flex-start;">
@@ -465,7 +473,7 @@ class Component extends DCLogic {
       heroOpacity: this.state.heroOn ? 1 : 0,
       onHeroLoad: () => setTimeout(() => this.setState({ heroOn: true }), 900),
       films: pl && pl.films && pl.films.length ? pl.films : FILMS,
-      hasPlanner: !!pl, plannerName: pl ? pl.name : "", plannerLogo: (pl && pl.logo) || "", hasPlannerLogo: !!(pl && pl.logo),
+      hasPlanner: !!pl, notPlanner: !pl, plannerName: pl ? pl.name : "", plannerLogo: (pl && pl.logo) || "", hasPlannerLogo: !!(pl && pl.logo),
       hasPlannerName: !!pl && !pl.logo, plannerRole: !!pl && !/planner/i.test(pl.name),
       plannerFilter: pl && pl.mono !== false ? "brightness(0) invert(1)" : "none",
       kicker: d.coupleNames ? "Una propuesta para" : pl ? "Guía de paquetes · en colaboración con " + pl.name : "Guía de precios y paquetes · 2027",
