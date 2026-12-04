@@ -63,6 +63,28 @@
   .steps.light p{color:#353535}
   .films a{display:block}
   @media (max-width:760px){.steps.two{grid-template-columns:1fr}}
+  .about{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:64px;align-items:center}
+  .mark{width:100%;max-width:360px;justify-self:center;filter:brightness(0)}
+  .seal{display:flex;align-items:center;gap:28px;padding:0 clamp(22px,5vw,56px)}
+  .seal::before,.seal::after{content:"";flex:1;height:1px;background:#101010}
+  .seal img{height:86px;filter:brightness(0)}
+  .seal + section{padding-top:clamp(70px,8vw,110px) !important}
+  .marked{position:relative;overflow:hidden}
+  .marked .wrap{position:relative}
+  .watermark{position:absolute;right:-4%;bottom:-22%;width:min(42vw,440px);filter:brightness(0) invert(1);opacity:.05;pointer-events:none}
+  .band{background:#101010;padding:clamp(56px,8vw,100px) clamp(22px,5vw,56px)}
+  .band img{width:100%;max-width:640px;display:block;margin:0 auto;filter:brightness(0) invert(1)}
+  .badge-end{height:96px;display:block;margin:0 auto 34px;filter:brightness(0)}
+  footer{align-items:center} footer img{height:20px;filter:brightness(0) invert(1)}
+  .films a{overflow:hidden} .films img{transition:transform .6s ease} .films a:hover img,.films a:focus-visible img{transform:scale(1.04)}
+  .btn{transition:transform .25s ease} .btn:hover{transform:translateY(-2px)}
+  /* animaciones: solo se ocultan si hay JS y el visitante no pidió reducir movimiento */
+  .anim [data-reveal]{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+  .anim [data-reveal].in{opacity:1;transform:none}
+  .anim .hero > .wrap > *{animation:rise 1.1s cubic-bezier(.2,.7,.2,1) both}
+  .anim .hero h1{animation-delay:.15s} .anim .hero .lead{animation-delay:.35s} .anim .hero .btn{animation-delay:.5s}
+  @keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  @media (max-width:760px){.about{grid-template-columns:1fr;gap:48px}.mark{max-width:240px}.watermark{width:90vw}}
   @media (prefers-reduced-motion:reduce){.hero iframe{display:none}}
 </style>
 </head>
@@ -80,33 +102,39 @@
 </section>
 
 <section>
-  <div class="wrap">
-    <div class="label">01 / Nosotros</div>
-    <h2 class="serif">Somos Cinema Norte, nuestra marca de <em>bodas</em>.</h2>
-    <p class="lead intro">Filmamos con una mirada documental y cinematográfica en Torreón, Gómez Palacio, Lerdo y la Comarca Lagunera, y en bodas destino en todo México. Nos gustaría empezar a trabajar con wedding planners.</p>
+  <div class="wrap about">
+    <div data-reveal>
+      <div class="label">01 / Nosotros</div>
+      <h2 class="serif">Somos Cinema Norte, sus próximos aliados en video de <em>bodas</em>.</h2>
+      <p class="lead intro">Filmamos con una mirada documental y cinematográfica en Torreón, Gómez Palacio, Lerdo y la Comarca Lagunera, y en bodas destino en todo México. Nos gustaría empezar a trabajar con wedding planners.</p>
+    </div>
+    <img data-reveal class="mark" src="/assets/logo-block.svg" alt="" aria-hidden="true">
   </div>
 </section>
 
+<div class="seal" aria-hidden="true" data-reveal><img src="/assets/logo-badge.svg" alt=""></div>
+
 <section style="padding-top:0">
   <div class="wrap">
-    <div class="label">02 / Lo que reciben</div>
-    <h2 class="serif">Pensado para <em>ustedes</em></h2>
+    <div data-reveal class="label">02 / Lo que reciben</div>
+    <h2 data-reveal class="serif">Pensado para <em>ustedes</em></h2>
     <ol>
-      <li><span class="label">01</span><h3 class="serif">Reel de su trabajo</h3><p>El montaje, los detalles y el ambiente que diseñaron, en formato vertical y listo para publicar.</p></li>
-      <li><span class="label">02</span><h3 class="serif">Su guía con su logo</h3><p>Nuestros paquetes con precios al día, listos para compartir con sus parejas.</p></li>
+      <li data-reveal><span class="label">01</span><h3 class="serif">Reel de su trabajo</h3><p>El montaje, los detalles y el ambiente que diseñaron, en formato vertical y listo para publicar.</p></li>
+      <li data-reveal><span class="label">02</span><h3 class="serif">Su guía con su logo</h3><p>Nuestros paquetes con precios al día, listos para compartir con sus parejas.</p></li>
     </ol>
   </div>
 </section>
 
-<section class="dark-sec">
+<section class="dark-sec marked">
+  <img class="watermark" src="/assets/logo-badge.svg" alt="" aria-hidden="true">
   <div class="wrap">
-    <div class="label">03 / Ganar-ganar</div>
-    <h2 class="serif">Proveedores en quienes <em>confiar</em></h2>
+    <div data-reveal class="label">03 / Ganar-ganar</div>
+    <h2 data-reveal class="serif">Proveedores en quienes <em>confiar</em></h2>
     <div class="steps two">
-      <div><div class="label">Ustedes ganan</div>
+      <div data-reveal><div class="label">Ustedes ganan</div>
         <p>Contenido de su trabajo, sin organizar otra producción.</p>
         <p>Un equipo de video con el que no hay que batallar: nos coordinamos fácil con ustedes y con los demás proveedores.</p></div>
-      <div><div class="label">Nosotros ganamos</div>
+      <div data-reveal><div class="label">Nosotros ganamos</div>
         <p>Llegar a parejas que ya confían en su criterio.</p>
         <p>Trabajar con los mejores proveedores de la región.</p>
         <p>Bodas espectaculares que terminan en videos espectaculares.</p></div>
@@ -116,42 +144,52 @@
 
 <section>
   <div class="wrap">
-    <div class="label">04 / Cómo funciona</div>
-    <h2 class="serif">Ya estamos ahí, <em>juntos</em></h2>
+    <div data-reveal class="label">04 / Cómo funciona</div>
+    <h2 data-reveal class="serif">Ya estamos ahí, <em>juntos</em></h2>
     <div class="steps light">
-      <div><div class="label">Antes</div><p>Nos comparten el horario de montaje y lo que más les importa mostrar.</p></div>
-      <div><div class="label">El día</div><p>Compartimos el espacio y filmamos su trabajo sin interrumpir su operación.</p></div>
-      <div><div class="label">Después</div><p>Reciben su reel pronto, en unas 3 semanas.</p></div>
+      <div data-reveal><div class="label">Antes</div><p>Nos comparten el horario de montaje y lo que más les importa mostrar.</p></div>
+      <div data-reveal><div class="label">El día</div><p>Compartimos el espacio y filmamos su trabajo sin interrumpir su operación.</p></div>
+      <div data-reveal><div class="label">Después</div><p>Reciben su reel pronto, en unas 3 semanas.</p></div>
     </div>
   </div>
 </section>
 
 <section style="padding-top:0">
   <div class="wrap">
-    <div class="label">05 / Films</div>
-    <h2 class="serif">Historias recientes</h2>
+    <div data-reveal class="label">05 / Films</div>
+    <h2 data-reveal class="serif">Historias recientes</h2>
     <div class="films">
-      <a href="https://galleries.vidflow.co/videos/scxo5rx8" target="_blank" rel="noopener"><img src="https://meta.vidflow.co/c/cdjywji0/PortadasTeaser.jpg?width=960&height=960&optimize=image" alt="Film de Perla y Ricardo" loading="lazy"><div class="serif">Perla &amp; Ricardo</div></a>
-      <a href="https://galleries.vidflow.co/videos/wq7kv7xq" target="_blank" rel="noopener"><img src="https://meta.vidflow.co/c/fvaai2bm/PortadaTeaser.png?width=960&height=960&optimize=image" alt="Film de Melissa y Jose Luis" loading="lazy"><div class="serif">Melissa &amp; Jose Luis</div></a>
-      <a href="https://galleries.vidflow.co/videos/2584c1d2" target="_blank" rel="noopener"><img src="https://meta.vidflow.co/studio/6t09ilmg/media/uc1i86ie/Teaserportada.png?width=960&height=960&optimize=image" alt="Film de Alejandra y David" loading="lazy"><div class="serif">Alejandra &amp; David</div></a>
-      <a href="https://galleries.vidflow.co/videos/f63291b6" target="_blank" rel="noopener"><img src="https://meta.vidflow.co/studio/6t09ilmg/media/pk4z2nob/1PortadaTeaser.png?width=960&height=960&optimize=image" alt="Film de Naid y Roberto" loading="lazy"><div class="serif">Naid &amp; Roberto</div></a>
-      <a href="https://galleries.vidflow.co/videos/da2b8f37" target="_blank" rel="noopener"><img src="https://meta.vidflow.co/studio/6t09ilmg/media/bntg4ln7/PortadaResumen.png?width=960&height=960&optimize=image" alt="Film de Sofía y Luis" loading="lazy"><div class="serif">Sofía &amp; Luis</div></a>
-      <a href="https://galleries.vidflow.co/videos/eeab3038" target="_blank" rel="noopener"><img src="https://meta.vidflow.co/studio/6t09ilmg/media/8mx1w04a/ThumbnailResume.png?width=960&height=960&optimize=image" alt="Film de Amaranta y Roberto" loading="lazy"><div class="serif">Amaranta &amp; Roberto</div></a>
+      <a data-reveal href="https://galleries.vidflow.co/videos/scxo5rx8" target="_blank" rel="noopener"><img src="https://meta.vidflow.co/c/cdjywji0/PortadasTeaser.jpg?width=960&height=960&optimize=image" alt="Film de Perla y Ricardo" loading="lazy"><div class="serif">Perla &amp; Ricardo</div></a>
+      <a data-reveal href="https://galleries.vidflow.co/videos/wq7kv7xq" target="_blank" rel="noopener"><img src="https://meta.vidflow.co/c/fvaai2bm/PortadaTeaser.png?width=960&height=960&optimize=image" alt="Film de Melissa y Jose Luis" loading="lazy"><div class="serif">Melissa &amp; Jose Luis</div></a>
+      <a data-reveal href="https://galleries.vidflow.co/videos/2584c1d2" target="_blank" rel="noopener"><img src="https://meta.vidflow.co/studio/6t09ilmg/media/uc1i86ie/Teaserportada.png?width=960&height=960&optimize=image" alt="Film de Alejandra y David" loading="lazy"><div class="serif">Alejandra &amp; David</div></a>
+      <a data-reveal href="https://galleries.vidflow.co/videos/f63291b6" target="_blank" rel="noopener"><img src="https://meta.vidflow.co/studio/6t09ilmg/media/pk4z2nob/1PortadaTeaser.png?width=960&height=960&optimize=image" alt="Film de Naid y Roberto" loading="lazy"><div class="serif">Naid &amp; Roberto</div></a>
+      <a data-reveal href="https://galleries.vidflow.co/videos/da2b8f37" target="_blank" rel="noopener"><img src="https://meta.vidflow.co/studio/6t09ilmg/media/bntg4ln7/PortadaResumen.png?width=960&height=960&optimize=image" alt="Film de Sofía y Luis" loading="lazy"><div class="serif">Sofía &amp; Luis</div></a>
+      <a data-reveal href="https://galleries.vidflow.co/videos/eeab3038" target="_blank" rel="noopener"><img src="https://meta.vidflow.co/studio/6t09ilmg/media/8mx1w04a/ThumbnailResume.png?width=960&height=960&optimize=image" alt="Film de Amaranta y Roberto" loading="lazy"><div class="serif">Amaranta &amp; Roberto</div></a>
     </div>
     <p style="margin-top:44px"><a class="btn dark" href="/portafolio">Ver todo el portafolio</a></p>
   </div>
 </section>
 
-<section class="end" style="padding-top:0">
-  <div class="wrap">
+<div class="band" data-reveal>
+  <img src="/assets/stories-endless-mobile.svg" alt="Stories in motion, endless memories">
+</div>
+
+<section class="end">
+  <div class="wrap" data-reveal>
+    <img class="badge-end" src="/assets/logo-badge.svg" alt="" aria-hidden="true">
     <h2 class="serif">¿Trabajamos juntos en la <em>próxima</em>?</h2>
     <a class="btn dark" data-wa href="https://wa.me/528147924877">Platiquemos</a>
   </div>
 </section>
 
-<footer class="label"><span>Stories in motion, endless memories</span><a href="https://instagram.com/cinema_norte" target="_blank" rel="noopener">@cinema_norte</a></footer>
+<footer class="label"><img src="/assets/logo-horizontal.svg" alt="Cinema Norte"><a href="https://instagram.com/cinema_norte" target="_blank" rel="noopener">@cinema_norte</a></footer>
 
 <script>
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+    document.documentElement.classList.add("anim");
+    const io = new IntersectionObserver((es) => es.filter((e) => e.isIntersecting).forEach((e, i) => { e.target.style.transitionDelay = i * 90 + "ms"; e.target.classList.add("in"); io.unobserve(e.target); }), { threshold: 0.12 });
+    document.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
+  }
   const msg = encodeURIComponent("Hola Cinema Norte, soy wedding planner y me gustaría platicar sobre trabajar juntos.");
   document.querySelectorAll("[data-wa]").forEach((a) => { a.href += "?text=" + msg; a.target = "_blank"; a.rel = "noopener"; });
 </script>
